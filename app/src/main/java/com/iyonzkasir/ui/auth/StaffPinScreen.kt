@@ -46,7 +46,9 @@ fun StaffPinScreen(app: AppContainer, onLoggedIn: (StaffEntity) -> Unit) {
     LaunchedEffect(staffList) {
         if (staffList.isNotEmpty() && !app.teamRepo.hasActiveEmployees()) {
             val owner = staffList.firstOrNull { it.isOwner }
-            if (owner != null) {
+            // Auto-masuk hanya untuk Owner solo yang belum memasang PIN.
+            // PIN Owner yang sudah diset tidak boleh dilewati.
+            if (owner != null && owner.pinHash.isBlank()) {
                 SessionManager.loginStaff(ctx, owner.toSessionUser())
                 onLoggedIn(owner)
             }

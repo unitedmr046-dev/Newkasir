@@ -367,7 +367,7 @@ fun PosV2Screen(
                                             showUnits = cfg.enableUnits,
                                             showWholesale = cfg.enableWholesalePrice,
                                             onAdd = { controller.addProduct(p, st) },
-                                            onDec = { controller.decrease("P:${p.id}|") }
+                                            onDec = { controller.decreaseByProductId(p.id) }
                                         )
                                     }
                                 }

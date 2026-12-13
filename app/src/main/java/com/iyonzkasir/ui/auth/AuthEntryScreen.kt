@@ -76,8 +76,9 @@ fun AuthEntryScreen(
 
         OutlinedButton(
             onClick = {
-                val resId = ctx.resources.getIdentifier("default_web_client_id", "string", ctx.packageName)
-                val webClientId = if (resId != 0) ctx.getString(resId) else ""
+                // Referensi langsung agar resource tidak ter-strip shrinkResources
+                // pada build Release.
+                val webClientId = ctx.getString(R.string.default_web_client_id)
                 if (webClientId.isBlank()) {
                     errorMsg = "SHA-1 belum dipasang / google-services.json belum diupdate"
                     return@OutlinedButton

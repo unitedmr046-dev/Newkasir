@@ -239,6 +239,17 @@ class PosV2Controller(private val app: AppContainer) {
         if (old.qty <= 1.0) map - key else map + (key to old.copy(qty = old.qty - 1.0))
     }
 
+    /**
+     * Kurangi satu baris produk dari daftar menu. Item bercatatan punya key
+     * berbeda, jadi cari baris produknya: utamakan tanpa catatan, kalau
+     * tidak ada ambil baris bercatatan mana pun.
+     */
+    fun decreaseByProductId(productId: String) {
+        val lines = _cart.value.values.filter { it.product?.id == productId }
+        val target = lines.firstOrNull { it.key == "P:$productId|" } ?: lines.firstOrNull() ?: return
+        decrease(target.key)
+    }
+
     fun remove(key: String) { _cart.update { it - key } }
 
     fun updateNote(key: String, newNote: String) {

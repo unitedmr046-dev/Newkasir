@@ -365,7 +365,10 @@ function quickStep(id, delta) {
   const m = menuData.find(x => x.id === id);
   if (!m || m.tersedia === false) return toast('Item sedang habis', true);
   const key = 'M:' + m.id;
-  const idx = cart.findIndex(c => c.key === key);
+  // Item bercatatan punya key berbeda: cari baris produknya, utamakan
+  // baris tanpa catatan, supaya tombol minus tetap bekerja.
+  let idx = cart.findIndex(c => c.key === key);
+  if (idx < 0 && delta < 0) idx = cart.findIndex(c => !c.isBundle && c.menuId === id);
   if (idx >= 0) {
     cart[idx].qty += delta;
     if (cart[idx].qty <= 0) cart.splice(idx, 1);

@@ -96,7 +96,12 @@ fun WebOrdersV2Screen(app: AppContainer, onOrderAccepted: (String) -> Unit) {
                                 onClick = {
                                     scope.launch {
                                         app.orderRepo.rejectWebOrder(wo.id)
-                                        val slug = app.prefRepo.getWebSlug()
+                                        // Status harus ditulis ke slug cabang asal order,
+                                        // bukan slug utama, agar order cabang lain tidak
+                                        // kembali menjadi PENDING di Firestore.
+                                        val slug = outlets.firstOrNull { it.id == wo.outletId }
+                                            ?.webSlug?.takeIf { it.isNotBlank() }
+                                            ?: app.prefRepo.getWebSlug()
                                         runCatching { app.gateway.updateWebOrderStatus(slug, wo.id, WebOrderStatus.REJECTED.id) }
                                     }
                                 },
@@ -109,8 +114,17 @@ fun WebOrdersV2Screen(app: AppContainer, onOrderAccepted: (String) -> Unit) {
                             Button(
                                 onClick = {
                                     scope.launch {
-                                        val created = app.orderRepo.acceptWebOrder(wo, targetOutletId, targetOutletName)
-                                        val slug = app.prefRepo.getWebSlug()
+                                        // Order selalu masuk ke cabang asalnya (wo.outletId),
+                                        // termasuk saat Owner memfilter "ALL". Cabang aktif
+                                        // hanya jadi fallback untuk order lama tanpa outletId.
+                                        val orderOutlet = outlets.firstOrNull { it.id == wo.outletId }
+                                        val created = app.orderRepo.acceptWebOrder(
+                                            wo,
+                                            orderOutlet?.id ?: targetOutletId,
+                                            orderOutlet?.name ?: targetOutletName
+                                        )
+                                        val slug = orderOutlet?.webSlug?.takeIf { it.isNotBlank() }
+                                            ?: app.prefRepo.getWebSlug()
                                         runCatching { app.gateway.updateWebOrderStatus(slug, wo.id, WebOrderStatus.ACCEPTED.id) }
                                         app.triggerSyncInBackground()
                                         onOrderAccepted(created.id)

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="512" height="512">
+  <rect width="108" height="108" rx="24" fill="#064E3B"/>
+  <path fill="#053F30" fill-opacity="0.65" d="M0 88 C24 80 48 80 72 88 C86 92 98 92 108 88 L108 108 L0 108 Z"/>
+  <rect x="28" y="24" width="12" height="60" fill="#FFFFFF"/>
+  <path fill="#D9A441" d="M40 54 L68 24 L83 24 L52 54 Z"/>
+  <path fill="#D9A441" d="M46 52 L83 84 L67 84 L40 61 Z"/>
+  <polyline points="25,85 42,68 52,74 77,46" fill="none" stroke="#064E3B" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="25,85 42,68 52,74 77,46" fill="none" stroke="#F0C75E" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="25" cy="85" r="3.5" fill="#F0C75E"/>
+  <circle cx="42" cy="68" r="3.5" fill="#F0C75E"/>
+  <circle cx="52" cy="74" r="3.5" fill="#F0C75E"/>
+  <circle cx="80" cy="39" r="7" fill="#D9A441"/>
+  <circle cx="80" cy="39" r="4.5" fill="#F6D47C"/>
+</svg>

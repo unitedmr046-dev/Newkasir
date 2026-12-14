@@ -65,7 +65,7 @@ fun CatalogManageV2Screen(
             Column {
                 TopAppBar(
                     colors = TopAppBarDefaults.topAppBarColors(containerColor = AppColors.card, titleContentColor = AppColors.ink),
-                    title = { Text("Produk, Kategori & Stok", fontWeight = FontWeight.Bold) },
+                    title = { Text("Produk & Stok", fontWeight = FontWeight.Bold, maxLines = 1) },
                     navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, null) } },
                     actions = {
                         if (tab == 0 && canEditMenu) {
@@ -236,7 +236,7 @@ fun CatalogManageV2Screen(
         }
     }
 
-    if (showProdDlg) ProductEditorDlg(app, editingProd, categories, onDismiss = { showProdDlg = false })
+    if (showProdDlg) ProductEditorDlg(app, editingProd, categories, outletId = activeOutletId, currentStock = editingProd?.let { stockMap[it.id] }, onDismiss = { showProdDlg = false })
     if (showCatDlg) CategoryEditorDlg(app, editingCat, onDismiss = { showCatDlg = false })
     if (showPresetDlg) SembakoPresetDialog(app, categories, products, onDismiss = { showPresetDlg = false })
     stockTarget?.let { prod -> StockAdjustDlg(app, activeOutletId, prod, stockMap[prod.id], onDismiss = { stockTarget = null }) }

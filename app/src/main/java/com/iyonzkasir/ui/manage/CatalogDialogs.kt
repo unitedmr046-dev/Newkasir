@@ -37,7 +37,7 @@ import com.iyonzkasir.ui.pos.MenuPhotoBox
 import kotlinx.coroutines.launch
 
 @Composable
-fun ProductEditorDlg(app: AppContainer, initial: ProductEntity?, categories: List<CategoryEntity>, onDismiss: () -> Unit) {
+fun ProductEditorDlg(app: AppContainer, initial: ProductEntity?, categories: List<CategoryEntity>, outletId: String = "", currentStock: OutletStockEntity? = null, onDismiss: () -> Unit) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val cfg = BusinessConfigState.current
@@ -53,6 +53,7 @@ fun ProductEditorDlg(app: AppContainer, initial: ProductEntity?, categories: Lis
     var catName by remember { mutableStateOf(initial?.categoryName ?: categories.firstOrNull()?.name ?: "Umum") }
     var barcode by remember { mutableStateOf(initial?.barcode ?: "") }
     var trackStock by remember { mutableStateOf(initial?.trackStock ?: false) }
+    var stockTxt by remember { mutableStateOf((currentStock?.stockQty ?: 0.0).formatQty()) }
     var localPath by remember { mutableStateOf(initial?.localPhotoPath) }
     var showScan by remember { mutableStateOf(false) }
     var lookingUp by remember { mutableStateOf(false) }
@@ -144,6 +145,13 @@ fun ProductEditorDlg(app: AppContainer, initial: ProductEntity?, categories: Lis
                     Text("Lacak Stok Per Cabang", Modifier.weight(1f), color = AppColors.ink)
                     Switch(checked = trackStock, onCheckedChange = { trackStock = it })
                 }
+                if (trackStock && outletId.isNotBlank()) {
+                    OutlinedTextField(stockTxt, { stockTxt = it.filter { c -> c.isDigit() || c == '.' }.take(8) },
+                        label = { Text("Stok Saat Ini di Cabang Ini (${unit.ifBlank { "pcs" }})") },
+                        supportingText = { Text("Stok cabang lain tidak berubah") },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                        singleLine = true, shape = AppRd.card, modifier = Modifier.fillMaxWidth())
+                }
                 err?.let { Text(it, color = AppColors.danger, style = MaterialTheme.typography.bodySmall) }
             }
         },
@@ -162,7 +170,16 @@ fun ProductEditorDlg(app: AppContainer, initial: ProductEntity?, categories: Lis
                         wholesalePrice = wholesalePriceTxt.toLongOrNull() ?: 0L,
                         localPhotoPath = localPath
                     )
-                    app.catalogRepo.saveProduct(prod); app.triggerSyncInBackground(); onDismiss()
+                    app.catalogRepo.saveProduct(prod)
+                    val newStock = stockTxt.toDoubleOrNull() ?: 0.0
+                    val oldStock = currentStock?.stockQty ?: 0.0
+                    if (trackStock && outletId.isNotBlank() && newStock != oldStock) {
+                        app.stockRepo.adjustStock(
+                            SessionManager.businessId, outletId, prod, newStock,
+                            currentStock?.minStock ?: 5.0, "Isi stok dari Edit Produk"
+                        )
+                    }
+                    app.triggerSyncInBackground(); onDismiss()
                 }
             }) { Text("Simpan", fontWeight = FontWeight.Bold) }
         },

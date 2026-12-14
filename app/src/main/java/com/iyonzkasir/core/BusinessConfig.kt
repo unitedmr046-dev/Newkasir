@@ -37,7 +37,7 @@ enum class BusinessMode(
     ),
     RETAIL(
         id = "retail",
-        label = "Toko Retail / Baju / Bangunan",
+        label = "Toko Retail Umum",
         shortLabel = "Toko Retail",
         subtitle = "Stok, Satuan, Harga grosir, Diskon & Member",
         emoji = "👕"
@@ -48,6 +48,41 @@ enum class BusinessMode(
         shortLabel = "Jasa / Laundry",
         subtitle = "Board status proses, Qty desimal, Bayar nanti",
         emoji = "🧺"
+    ),
+    MINIMARKET(
+        id = "minimarket",
+        label = "Minimarket / Supermarket",
+        shortLabel = "Minimarket",
+        subtitle = "Barcode, Stok cepat, Promo & Member",
+        emoji = "🛒"
+    ),
+    GROSIR(
+        id = "grosir",
+        label = "Grosiran / Agen",
+        shortLabel = "Grosiran",
+        subtitle = "Dus & renceng, Harga grosir, Kasbon toko",
+        emoji = "📦"
+    ),
+    BANGUNAN(
+        id = "bangunan",
+        label = "Toko Bangunan",
+        shortLabel = "Bangunan",
+        subtitle = "Material, Satuan besar, Grosir proyek",
+        emoji = "🧱"
+    ),
+    FASHION(
+        id = "fashion",
+        label = "Fashion / Baju",
+        shortLabel = "Fashion",
+        subtitle = "Ukuran & warna, Diskon, Stok varian",
+        emoji = "👗"
+    ),
+    KONTER(
+        id = "konter",
+        label = "Konter Pulsa / HP",
+        shortLabel = "Konter",
+        subtitle = "Pulsa, Token, Top up & Aksesoris",
+        emoji = "📱"
     ),
     CUSTOM(
         id = "custom",
@@ -433,6 +468,27 @@ object BusinessConfigPresets {
                 showHomeLowStock = false, showHomeKasbonAlert = true, showHomeBranchPerf = true,
                 homeQuickActions = listOf("process", "kasbon", "expense", "web_qr"),
                 updatedAt = now
+            )
+
+            BusinessMode.MINIMARKET -> forMode(BusinessMode.RETAIL, setupCompleted).copy(
+                mode = mode.id, defaultPosView = PosViewStyle.GRID.id, updatedAt = now
+            )
+
+            BusinessMode.GROSIR -> forMode(BusinessMode.GROCERY, setupCompleted).copy(
+                mode = mode.id, updatedAt = now
+            )
+
+            BusinessMode.BANGUNAN -> forMode(BusinessMode.RETAIL, setupCompleted).copy(
+                mode = mode.id, defaultPosView = PosViewStyle.LIST.id, updatedAt = now
+            )
+
+            BusinessMode.FASHION -> forMode(BusinessMode.RETAIL, setupCompleted).copy(
+                mode = mode.id, enableDecimalQty = false, updatedAt = now
+            )
+
+            BusinessMode.KONTER -> forMode(BusinessMode.RETAIL, setupCompleted).copy(
+                mode = mode.id, defaultPosView = PosViewStyle.LIST.id,
+                enableDecimalQty = false, enableWholesalePrice = false, updatedAt = now
             )
 
             BusinessMode.CUSTOM -> BusinessConfig(

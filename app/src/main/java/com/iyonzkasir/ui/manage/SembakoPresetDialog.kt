@@ -19,8 +19,9 @@ import com.iyonzkasir.di.AppContainer
 import kotlinx.coroutines.launch
 
 @Composable
-fun SembakoPresetDialog(
+fun CatalogTemplateDialog(
     app: AppContainer,
+    template: CatalogTemplate,
     existingCategories: List<CategoryEntity>,
     existingProducts: List<ProductEntity>,
     onDismiss: () -> Unit
@@ -30,12 +31,12 @@ fun SembakoPresetDialog(
         existingProducts.map { it.name.trim().lowercase() }.toSet()
     }
     var selectedCat by remember { mutableStateOf<String?>(null) }
-    var trackStockDefault by remember { mutableStateOf(true) }
+    var trackStockDefault by remember { mutableStateOf(template.trackStockDefault) }
     var busy by remember { mutableStateOf(false) }
 
     var pickedNames by remember(existingNames) {
         mutableStateOf(
-            SembakoPresetData.items
+            template.items
                 .filter { it.name.trim().lowercase() !in existingNames }
                 .map { it.name }
                 .toSet()
@@ -43,8 +44,8 @@ fun SembakoPresetDialog(
     }
 
     val visibleItems = remember(selectedCat) {
-        if (selectedCat == null) SembakoPresetData.items
-        else SembakoPresetData.items.filter { it.categoryName == selectedCat }
+        if (selectedCat == null) template.items
+        else template.items.filter { it.categoryName == selectedCat }
     }
 
     val newSelectableCount = pickedNames.count { n -> n.trim().lowercase() !in existingNames }
@@ -56,7 +57,7 @@ fun SembakoPresetDialog(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Default.Storefront, null, tint = AppColors.brand)
                 Spacer(Modifier.width(AppSp.sm))
-                Text("Template Warung Sembako", fontWeight = FontWeight.Bold)
+                Text(template.title, fontWeight = FontWeight.Bold)
             }
         },
         text = {
@@ -69,7 +70,7 @@ fun SembakoPresetDialog(
 
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(AppSp.xs)) {
                     item { CleanFilterPill("Semua", selectedCat == null, { selectedCat = null }) }
-                    items(SembakoPresetData.categories, key = { it.name }) { c ->
+                    items(template.categories, key = { it.name }) { c ->
                         CleanFilterPill("${c.icon} ${c.name}", selectedCat == c.name, { selectedCat = c.name })
                     }
                 }
@@ -138,13 +139,13 @@ fun SembakoPresetDialog(
                     busy = true
                     scope.launch {
                         val catMap = existingCategories.associateBy { it.name.trim().lowercase() }.toMutableMap()
-                        val chosen = SembakoPresetData.items.filter {
+                        val chosen = template.items.filter {
                             it.name in pickedNames && it.name.trim().lowercase() !in existingNames
                         }
                         chosen.map { it.categoryName }.distinct().forEach { cName ->
                             val key = cName.trim().lowercase()
                             if (key !in catMap) {
-                                val presetCat = SembakoPresetData.categories.firstOrNull { it.name == cName }
+                                val presetCat = template.categories.firstOrNull { it.name == cName }
                                 val newCat = CategoryEntity(
                                     id = newUuid(),
                                     businessId = SessionManager.businessId,
@@ -166,7 +167,8 @@ fun SembakoPresetDialog(
                                 sellPrice = item.defaultSellPrice,
                                 costPrice = item.defaultCostPrice,
                                 barcode = item.barcode,
-                                trackStock = trackStockDefault && item.trackStock
+                                trackStock = trackStockDefault && item.trackStock,
+                                unit = item.unit
                             )
                             app.catalogRepo.saveProduct(prod)
                         }
@@ -183,4 +185,16 @@ fun SembakoPresetDialog(
             TextButton(enabled = !busy, onClick = onDismiss) { Text("Batal") }
         }
     )
+}
+
+
+@Composable
+fun SembakoPresetDialog(
+    app: AppContainer,
+    existingCategories: List<CategoryEntity>,
+    existingProducts: List<ProductEntity>,
+    onDismiss: () -> Unit
+) {
+    val template = CatalogTemplates.forMode(com.iyonzkasir.core.BusinessMode.GROCERY.id) ?: return
+    CatalogTemplateDialog(app, template, existingCategories, existingProducts, onDismiss)
 }

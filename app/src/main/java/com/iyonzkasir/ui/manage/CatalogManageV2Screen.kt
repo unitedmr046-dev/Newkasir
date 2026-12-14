@@ -54,6 +54,16 @@ fun CatalogManageV2Screen(
     var editingCat by remember { mutableStateOf<CategoryEntity?>(null) }
     var showCatDlg by remember { mutableStateOf(false) }
     var showPresetDlg by remember { mutableStateOf(false) }
+    var showTemplatePicker by remember { mutableStateOf(false) }
+    var pickedTemplate by remember { mutableStateOf<CatalogTemplate?>(null) }
+    // Template hanya muncul di mode yang relevan; Custom boleh memilih semua.
+    val modeTemplate = CatalogTemplates.forMode(cfg.mode)
+    val isCustomMode = cfg.mode == BusinessMode.CUSTOM.id
+    val templateButtonLabel = modeTemplate?.buttonLabel ?: if (isCustomMode) "Template" else null
+    fun openTemplate() {
+        if (modeTemplate != null) { pickedTemplate = modeTemplate; showPresetDlg = true }
+        else if (isCustomMode) showTemplatePicker = true
+    }
     var stockTarget by remember { mutableStateOf<ProductEntity?>(null) }
     var pendingDeleteProduct by remember { mutableStateOf<ProductEntity?>(null) }
     var pendingDeleteCategory by remember { mutableStateOf<CategoryEntity?>(null) }
@@ -78,10 +88,10 @@ fun CatalogManageV2Screen(
                                     Text("Nota AI", color = AppColors.brand, fontWeight = FontWeight.Bold)
                                 }
                             }
-                            TextButton(onClick = { showPresetDlg = true }, contentPadding = PaddingValues(horizontal = 8.dp)) {
+                            if (templateButtonLabel != null) TextButton(onClick = { openTemplate() }, contentPadding = PaddingValues(horizontal = 8.dp)) {
                                 Icon(Icons.Default.Storefront, null, Modifier.size(17.dp), tint = AppColors.ink)
                                 Spacer(Modifier.width(4.dp))
-                                Text("Sembako", color = AppColors.ink, fontWeight = FontWeight.SemiBold)
+                                Text(templateButtonLabel ?: "Template", color = AppColors.ink, fontWeight = FontWeight.SemiBold)
                             }
                         }
                     }
@@ -155,17 +165,17 @@ fun CatalogManageV2Screen(
                             EmptyPlaceholder(
                                 icon = Icons.Default.RestaurantMenu,
                                 title = "Belum ada produk",
-                                subtitle = "Tambah manual (+), scan nota dengan Kamera AI, atau isi cepat Template Sembako",
-                                actionLabel = if (canEditMenu && cfg.enableAiImport) "Scan Nota / Daftar Harga AI" else if (canEditMenu) "Isi Template Sembako" else null,
-                                onAction = if (canEditMenu && cfg.enableAiImport) onOpenNoteImport else if (canEditMenu) { { showPresetDlg = true } } else null,
+                                subtitle = "Tambah manual (+), scan nota dengan Kamera AI, atau isi cepat dari template",
+                                actionLabel = if (canEditMenu && cfg.enableAiImport) "Scan Nota / Daftar Harga AI" else if (canEditMenu && templateButtonLabel != null) "Isi Template" else null,
+                                onAction = if (canEditMenu && cfg.enableAiImport) onOpenNoteImport else if (canEditMenu && templateButtonLabel != null) { { openTemplate() } } else null,
                                 modifier = Modifier.weight(1f, fill = false)
                             )
                             if (canEditMenu && cfg.enableAiImport) {
                                 OutlinedButton(
-                                    onClick = { showPresetDlg = true },
+                                    onClick = { openTemplate() },
                                     border = BorderStroke(1.dp, AppColors.border),
                                     shape = AppRd.card
-                                ) { Text("Atau Isi Template Sembako", color = AppColors.ink) }
+                                ) { Text("Atau Isi dari Template", color = AppColors.ink) }
                             }
                         }
                     } else LazyColumn(contentPadding = PaddingValues(start = AppSp.md, end = AppSp.md, bottom = 90.dp), verticalArrangement = Arrangement.spacedBy(AppSp.sm)) {
@@ -240,7 +250,30 @@ fun CatalogManageV2Screen(
 
     if (showProdDlg) ProductEditorDlg(app, editingProd, categories, outletId = activeOutletId, currentStock = editingProd?.let { stockMap[it.id] }, onDismiss = { showProdDlg = false })
     if (showCatDlg) CategoryEditorDlg(app, editingCat, onDismiss = { showCatDlg = false })
-    if (showPresetDlg) SembakoPresetDialog(app, categories, products, onDismiss = { showPresetDlg = false })
+    if (showTemplatePicker) {
+        AlertDialog(
+            onDismissRequest = { showTemplatePicker = false },
+            containerColor = AppColors.card,
+            title = { Text("Pilih Template Katalog", fontWeight = FontWeight.Bold, color = AppColors.ink) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(AppSp.xs)) {
+                    CatalogTemplates.all.forEach { tpl ->
+                        TextButton(onClick = {
+                            pickedTemplate = tpl; showTemplatePicker = false; showPresetDlg = true
+                        }, modifier = Modifier.fillMaxWidth()) {
+                            Text("${tpl.title} (${tpl.items.size})", color = AppColors.ink, modifier = Modifier.fillMaxWidth())
+                        }
+                    }
+                }
+            },
+            confirmButton = {},
+            dismissButton = { TextButton(onClick = { showTemplatePicker = false }) { Text("Batal", color = AppColors.ink) } }
+        )
+    }
+    if (showPresetDlg) {
+        val tpl = pickedTemplate ?: modeTemplate
+        if (tpl != null) CatalogTemplateDialog(app, tpl, categories, products, onDismiss = { showPresetDlg = false })
+    }
     stockTarget?.let { prod -> StockAdjustDlg(app, activeOutletId, prod, stockMap[prod.id], onDismiss = { stockTarget = null }) }
     pendingDeleteProduct?.let { prod ->
         ConfirmDeleteDialog("produk \"${prod.name}\"", onDismiss = { pendingDeleteProduct = null }) {

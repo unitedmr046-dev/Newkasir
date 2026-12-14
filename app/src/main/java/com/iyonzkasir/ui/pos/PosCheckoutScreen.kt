@@ -266,7 +266,7 @@ fun PosCheckoutScreen(
                                 ) {
                                     Column(Modifier.weight(1f)) {
                                         Text("Tukar $usablePts poin member", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold, color = AppColors.ink)
-                                        Text("Potongan ${LoyaltyRules.pointsToRupiah(usablePts).toRupiah()}", style = MaterialTheme.typography.labelSmall.tabular(), color = AppColors.brandDark)
+                                        Text("Potongan ${LoyaltyRules.pointsToRupiah(usablePts).toRupiah()}", style = MaterialTheme.typography.labelSmall.tabular(), color = AppColors.brandOnSoft)
                                     }
                                     Switch(
                                         checked = controller.pointsToRedeem > 0,
@@ -355,7 +355,7 @@ fun PosCheckoutScreen(
                                             Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
                                             style = MaterialTheme.typography.labelMedium.tabular(),
                                             fontWeight = FontWeight.SemiBold,
-                                            color = if (idx == 0) AppColors.brandDark else AppColors.ink
+                                            color = if (idx == 0) AppColors.brandOnSoft else AppColors.ink
                                         )
                                     }
                                 }

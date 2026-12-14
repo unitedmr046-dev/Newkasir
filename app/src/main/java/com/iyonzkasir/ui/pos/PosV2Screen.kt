@@ -219,7 +219,7 @@ fun PosV2Screen(
                                                         else "Daftar Meja",
                                                         style = MaterialTheme.typography.labelMedium,
                                                         fontWeight = FontWeight.Bold,
-                                                        color = if (activeTbl) AppColors.brandDark else AppColors.ink
+                                                        color = if (activeTbl) AppColors.brandOnSoft else AppColors.ink
                                                     )
                                                 }
                                             }
@@ -254,7 +254,7 @@ fun PosV2Screen(
                                                     Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
                                                     style = MaterialTheme.typography.labelMedium,
                                                     fontWeight = if (sel) FontWeight.Bold else FontWeight.Medium,
-                                                    color = if (sel) AppColors.brandDark else AppColors.inkMuted
+                                                    color = if (sel) AppColors.brandOnSoft else AppColors.inkMuted
                                                 )
                                             }
                                         }
@@ -367,7 +367,7 @@ fun PosV2Screen(
                                             showUnits = cfg.enableUnits,
                                             showWholesale = cfg.enableWholesalePrice,
                                             onAdd = { controller.addProduct(p, st) },
-                                            onDec = { controller.decreaseByProductId(p.id) }
+                                            onDec = { controller.decrease("P:${p.id}|") }
                                         )
                                     }
                                 }
@@ -691,11 +691,11 @@ private fun PosListRow(
                 Surface(shape = AppRd.pill, color = AppColors.brandSoft, border = BorderStroke(1.dp, AppColors.brand.copy(alpha = 0.4f))) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         IconButton(onClick = onDec, modifier = Modifier.size(32.dp)) {
-                            Icon(Icons.Default.Remove, null, Modifier.size(16.dp), tint = AppColors.brandDark)
+                            Icon(Icons.Default.Remove, null, Modifier.size(16.dp), tint = AppColors.brandOnSoft)
                         }
-                        Text(inCartQty.formatQty(), style = MaterialTheme.typography.bodySmall.tabular(), fontWeight = FontWeight.Bold, color = AppColors.brandDark, modifier = Modifier.padding(horizontal = 4.dp))
+                        Text(inCartQty.formatQty(), style = MaterialTheme.typography.bodySmall.tabular(), fontWeight = FontWeight.Bold, color = AppColors.brandOnSoft, modifier = Modifier.padding(horizontal = 4.dp))
                         IconButton(onClick = onAdd, modifier = Modifier.size(32.dp)) {
-                            Icon(Icons.Default.Add, null, Modifier.size(16.dp), tint = AppColors.brandDark)
+                            Icon(Icons.Default.Add, null, Modifier.size(16.dp), tint = AppColors.brandOnSoft)
                         }
                     }
                 }
@@ -766,7 +766,7 @@ private fun TableGridPane(
                                 if (matchedBill != null) matchedBill.total.toRupiah() else "Kosong",
                                 style = MaterialTheme.typography.labelSmall.tabular(),
                                 fontWeight = if (occupied) FontWeight.Bold else FontWeight.Normal,
-                                color = if (occupied) AppColors.brandDark else AppColors.inkMuted,
+                                color = if (occupied) AppColors.brandOnSoft else AppColors.inkMuted,
                                 maxLines = 1
                             )
                         }

@@ -624,3 +624,21 @@ fun EmptyPlaceholder(
         }
     }
 }
+
+
+// Dialog konfirmasi hapus bersama: mencegah salah tap yang ikut ter-sync.
+@Composable
+fun ConfirmDeleteDialog(itemLabel: String, onDismiss: () -> Unit, onConfirm: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = AppColors.card,
+        title = { Text("Hapus $itemLabel?", fontWeight = FontWeight.Bold, color = AppColors.ink) },
+        text = { Text("Data ini akan dihapus dan perubahan ikut tersinkron ke perangkat lain. Tindakan ini tidak bisa dibatalkan dari aplikasi.", color = AppColors.inkMuted) },
+        confirmButton = {
+            TextButton(onClick = onConfirm) { Text("Hapus", color = AppColors.danger, fontWeight = FontWeight.Bold) }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Batal", color = AppColors.ink) }
+        }
+    )
+}

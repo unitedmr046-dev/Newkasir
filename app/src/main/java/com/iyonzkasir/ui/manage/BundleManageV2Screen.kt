@@ -36,6 +36,7 @@ fun BundleManageV2Screen(app: AppContainer, onBack: () -> Unit) {
     val products by app.catalogRepo.products.collectAsState(initial = emptyList())
     var editing by remember { mutableStateOf<BundleEntity?>(null) }
     var showDlg by remember { mutableStateOf(false) }
+    var pendingDelete by remember { mutableStateOf<BundleEntity?>(null) }
 
     Scaffold(
         containerColor = AppColors.canvas,
@@ -69,7 +70,7 @@ fun BundleManageV2Screen(app: AppContainer, onBack: () -> Unit) {
                                 Text("${BundleType.fromId(b.bundleType).label} • ${b.bundlePrice.toRupiah()}", style = MaterialTheme.typography.bodySmall.tabular(), color = AppColors.brand)
                             }
                             if (SessionManager.can(AppAccess.DELETE_DATA)) {
-                                IconButton(onClick = { scope.launch { app.catalogRepo.deleteBundle(b); app.triggerSyncInBackground() } }) {
+                                IconButton(onClick = { pendingDelete = b }) {
                                     Icon(Icons.Default.Delete, null, tint = AppColors.danger)
                                 }
                             }
@@ -80,6 +81,12 @@ fun BundleManageV2Screen(app: AppContainer, onBack: () -> Unit) {
         }
     }
     if (showDlg) BundleEditorDlg(app, editing, products, onDismiss = { showDlg = false })
+    pendingDelete?.let { bundle ->
+        ConfirmDeleteDialog("paket \"${bundle.name}\"", onDismiss = { pendingDelete = null }) {
+            scope.launch { app.catalogRepo.deleteBundle(bundle); app.triggerSyncInBackground() }
+            pendingDelete = null
+        }
+    }
 }
 
 @Composable

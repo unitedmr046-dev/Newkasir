@@ -55,6 +55,8 @@ fun CatalogManageV2Screen(
     var showCatDlg by remember { mutableStateOf(false) }
     var showPresetDlg by remember { mutableStateOf(false) }
     var stockTarget by remember { mutableStateOf<ProductEntity?>(null) }
+    var pendingDeleteProduct by remember { mutableStateOf<ProductEntity?>(null) }
+    var pendingDeleteCategory by remember { mutableStateOf<CategoryEntity?>(null) }
 
     val canEditMenu = SessionManager.can(AppAccess.MENU_MGMT)
     val canDelete = SessionManager.can(AppAccess.DELETE_DATA)
@@ -185,7 +187,7 @@ fun CatalogManageV2Screen(
                                         }
                                     }
                                     Switch(checked = p.available, onCheckedChange = { v -> scope.launch { app.catalogRepo.setProductAvailable(p.id, v); app.triggerSyncInBackground() } })
-                                    if (canDelete) IconButton(onClick = { scope.launch { app.catalogRepo.deleteProduct(p); app.triggerSyncInBackground() } }) {
+                                    if (canDelete) IconButton(onClick = { pendingDeleteProduct = p }) {
                                         Icon(Icons.Default.Delete, null, tint = AppColors.danger)
                                     }
                                 }
@@ -200,7 +202,7 @@ fun CatalogManageV2Screen(
                                 Box(Modifier.size(28.dp).clip(CircleShape).background(c.colorHex.toColorSafe()))
                                 Spacer(Modifier.width(AppSp.md))
                                 Text(c.name, fontWeight = FontWeight.Bold, color = AppColors.ink, modifier = Modifier.weight(1f))
-                                if (canDelete) IconButton(onClick = { scope.launch { app.catalogRepo.deleteCategory(c); app.triggerSyncInBackground() } }) {
+                                if (canDelete) IconButton(onClick = { pendingDeleteCategory = c }) {
                                     Icon(Icons.Default.Delete, null, tint = AppColors.danger)
                                 }
                             }
@@ -240,4 +242,16 @@ fun CatalogManageV2Screen(
     if (showCatDlg) CategoryEditorDlg(app, editingCat, onDismiss = { showCatDlg = false })
     if (showPresetDlg) SembakoPresetDialog(app, categories, products, onDismiss = { showPresetDlg = false })
     stockTarget?.let { prod -> StockAdjustDlg(app, activeOutletId, prod, stockMap[prod.id], onDismiss = { stockTarget = null }) }
+    pendingDeleteProduct?.let { prod ->
+        ConfirmDeleteDialog("produk \"${prod.name}\"", onDismiss = { pendingDeleteProduct = null }) {
+            scope.launch { app.catalogRepo.deleteProduct(prod); app.triggerSyncInBackground() }
+            pendingDeleteProduct = null
+        }
+    }
+    pendingDeleteCategory?.let { cat ->
+        ConfirmDeleteDialog("kategori \"${cat.name}\"", onDismiss = { pendingDeleteCategory = null }) {
+            scope.launch { app.catalogRepo.deleteCategory(cat); app.triggerSyncInBackground() }
+            pendingDeleteCategory = null
+        }
+    }
 }

@@ -40,6 +40,7 @@ class AppContainer(private val appContext: Context) {
 
     private val listeners = CopyOnWriteArrayList<CloudListenerHandle>()
     private val seenWebOrderIds = ConcurrentHashMap.newKeySet<String>()
+    private val seenKitchenOrderIds = ConcurrentHashMap.newKeySet<String>()
 
     suspend fun loadInitialPreferences() {
         SessionManager.initFromPrefs(appContext)
@@ -106,13 +107,23 @@ class AppContainer(private val appContext: Context) {
         }
 
         val devOutlet = SessionManager.deviceOutletId.ifBlank { "ALL" }
+        val kitchenFirst = AtomicBoolean(true)
         listeners += gateway.listenKitchenOrders(bizId, devOutlet) { pairs ->
+            val initial = kitchenFirst.compareAndSet(true, false)
             ioScope.launch {
                 pairs.forEach { (remoteOrder, remoteItems) ->
                     val local = db.orderDao().getOrder(remoteOrder.id)
                     if (local == null || local.syncStatus == SyncStatus.SYNCED.id || remoteOrder.updatedAt > local.updatedAt) {
                         db.orderDao().saveOrderWithItems(remoteOrder, remoteItems)
                     }
+                }
+                if (initial) {
+                    pairs.forEach { seenKitchenOrderIds.add(it.first.id) }
+                } else {
+                    val newWaiting = pairs.filter {
+                        it.first.kitchenStatus == KitchenStatus.WAITING.id && seenKitchenOrderIds.add(it.first.id)
+                    }
+                    if (newWaiting.isNotEmpty() && prefRepo.isSoundEnabled()) AppSound.playKitchen()
                 }
             }
         }
@@ -159,5 +170,6 @@ class AppContainer(private val appContext: Context) {
         listeners.forEach { runCatching { it.remove() } }
         listeners.clear()
         seenWebOrderIds.clear()
+        seenKitchenOrderIds.clear()
     }
 }

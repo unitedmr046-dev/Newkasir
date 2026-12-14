@@ -45,6 +45,7 @@ fun ExpenseV2Screen(app: AppContainer, onBack: () -> Unit) {
     val categories by app.expenseRepo.categories.collectAsState(initial = emptyList())
     var daysFilter by remember { mutableIntStateOf(1) }
     var showDlg by remember { mutableStateOf(false) }
+    var pendingDelete by remember { mutableStateOf<ExpenseEntity?>(null) }
 
     val startMs = remember(daysFilter) {
         when (daysFilter) { 1 -> startOfTodayMillis(); 7 -> daysAgoStartMillis(6); 30 -> daysAgoStartMillis(29); else -> 0L }
@@ -105,7 +106,7 @@ fun ExpenseV2Screen(app: AppContainer, onBack: () -> Unit) {
                                 }
                                 Text("-${e.amount.toRupiah()}", style = MaterialTheme.typography.bodyMedium.tabular(), fontWeight = FontWeight.Bold, color = AppColors.danger)
                                 if (SessionManager.can(AppAccess.DELETE_DATA)) {
-                                    IconButton(onClick = { scope.launch { app.expenseRepo.deleteExpense(e); app.triggerSyncInBackground() } }) {
+                                    IconButton(onClick = { pendingDelete = e }) {
                                         Icon(Icons.Default.Delete, null, tint = AppColors.danger)
                                     }
                                 }
@@ -117,6 +118,12 @@ fun ExpenseV2Screen(app: AppContainer, onBack: () -> Unit) {
         }
     }
     if (showDlg) ExpenseAddDlg(app, txOutletId, txOutletName, categories, onDismiss = { showDlg = false })
+    pendingDelete?.let { expense ->
+        ConfirmDeleteDialog("pengeluaran ${expense.categoryName} ${expense.amount.toRupiah()}", onDismiss = { pendingDelete = null }) {
+            scope.launch { app.expenseRepo.deleteExpense(expense); app.triggerSyncInBackground() }
+            pendingDelete = null
+        }
+    }
 }
 
 @Composable

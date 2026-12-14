@@ -37,6 +37,7 @@ fun KasbonAndCrmV2Screen(app: AppContainer) {
     var editingMember by remember { mutableStateOf<MemberEntity?>(null) }
     var showAddMember by remember { mutableStateOf(false) }
     var detailMember by remember { mutableStateOf<MemberEntity?>(null) }
+    var pendingDeleteVoucher by remember { mutableStateOf<VoucherEntity?>(null) }
     var showAddVoucher by remember { mutableStateOf(false) }
 
     val filteredMembers = remember(members, onlyDebtors, search) {
@@ -118,7 +119,7 @@ fun KasbonAndCrmV2Screen(app: AppContainer) {
                                         )
                                     }
                                     if (SessionManager.can(AppAccess.DELETE_DATA)) {
-                                        IconButton(onClick = { scope.launch { app.crmRepo.deleteVoucher(v); app.triggerSyncInBackground() } }) {
+                                        IconButton(onClick = { pendingDeleteVoucher = v }) {
                                             Icon(Icons.Default.Delete, null, tint = AppColors.danger)
                                         }
                                     }
@@ -136,6 +137,13 @@ fun KasbonAndCrmV2Screen(app: AppContainer) {
             contentColor = Color.White,
             modifier = Modifier.align(Alignment.BottomEnd).padding(AppSp.lg)
         ) { Icon(Icons.Default.Add, null) }
+    }
+
+    pendingDeleteVoucher?.let { voucher ->
+        ConfirmDeleteDialog("voucher ${voucher.code}", onDismiss = { pendingDeleteVoucher = null }) {
+            scope.launch { app.crmRepo.deleteVoucher(voucher); app.triggerSyncInBackground() }
+            pendingDeleteVoucher = null
+        }
     }
 
     if (showAddMember) {

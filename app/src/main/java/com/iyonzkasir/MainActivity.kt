@@ -4,6 +4,7 @@ import android.app.Application
 import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
@@ -57,6 +58,9 @@ class IyonzApp : Application() {
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Android 15/16 (targetSdk 36) memaksa edge-to-edge: gambar di belakang
+        // status bar dengan ikon kontras otomatis, Scaffold menangani insets.
+        enableEdgeToEdge()
         val container = (application as IyonzApp).container
         setContent { IyonzAppTheme { IyonzRoot(container) } }
     }

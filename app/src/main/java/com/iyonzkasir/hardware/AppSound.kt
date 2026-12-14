@@ -30,6 +30,19 @@ object AppSound {
         }
     }
 
+    // Tiga beep pendek: beda dari suara order web agar dapur langsung tahu.
+    fun playKitchen() {
+        executor.execute {
+            runCatching {
+                val tg = getOrCreate() ?: return@execute
+                repeat(3) {
+                    tg.startTone(ToneGenerator.TONE_PROP_BEEP, 110)
+                    Thread.sleep(170)
+                }
+            }
+        }
+    }
+
     private fun playTone(tone: Int, durationMs: Int) {
         executor.execute {
             runCatching {

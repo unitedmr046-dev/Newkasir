@@ -12,7 +12,8 @@ data class SembakoPresetItem(
     val defaultSellPrice: Long,
     val defaultCostPrice: Long,
     val trackStock: Boolean = true,
-    val barcode: String = ""
+    val barcode: String = "",
+    val unit: String = "pcs"
 )
 
 object SembakoPresetData {

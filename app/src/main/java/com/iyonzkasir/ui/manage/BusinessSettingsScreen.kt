@@ -68,7 +68,7 @@ fun BusinessSettingsScreen(app: AppContainer, onBack: () -> Unit) {
                     containerColor = AppColors.brandSoft,
                     borderColor = AppColors.brand.copy(alpha = 0.35f)
                 ) {
-                    Text(it, Modifier.padding(AppSp.md), style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold, color = AppColors.brandDark)
+                    Text(it, Modifier.padding(AppSp.md), style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold, color = AppColors.brandOnSoft)
                 }
             }
 

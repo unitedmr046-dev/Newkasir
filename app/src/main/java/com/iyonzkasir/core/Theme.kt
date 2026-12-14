@@ -36,16 +36,17 @@ enum class BrandPreset(
     val primaryHex: Long,
     val darkHex: Long,
     val lightBgHex: Long,
-    val darkBgHex: Long
+    val darkBgHex: Long,
+    val onSoftDarkHex: Long
 ) {
-    ORANGE("orange", "Orange", "🟧", 0xFFE85D22, 0xFFC84A16, 0xFFFFEFE8, 0xFF2D1B12),
-    HIJAU("hijau", "Hijau", "🟩", 0xFF1F7A4C, 0xFF145936, 0xFFE8F5EE, 0xFF14281C),
-    BIRU("biru", "Biru", "🟦", 0xFF2F6FE4, 0xFF1E4FB3, 0xFFE9F0FD, 0xFF132036),
-    UNGU("ungu", "Ungu", "🟪", 0xFF7535B8, 0xFF54208C, 0xFFF3EBFC, 0xFF26142E),
-    MERAH("merah", "Merah", "🟥", 0xFFC93030, 0xFF9C1F1F, 0xFFFDECEC, 0xFF301414),
-    PINK("pink", "Pink", "🌸", 0xFFD62B6B, 0xFFA31A4E, 0xFFFDECF2, 0xFF2E141F),
-    TEAL("teal", "Teal", "🟢", 0xFF0E8A7D, 0xFF075E54, 0xFFE6F6F4, 0xFF102724),
-    GOLD("gold", "Gold", "🟨", 0xFFC8870A, 0xFF9C6604, 0xFFFCF4E1, 0xFF2E240E);
+    ORANGE("orange", "Orange", "🟧", 0xFFE85D22, 0xFFC84A16, 0xFFFFEFE8, 0xFF2D1B12, 0xFFFFB59A),
+    HIJAU("hijau", "Hijau", "🟩", 0xFF1F7A4C, 0xFF145936, 0xFFE8F5EE, 0xFF14281C, 0xFF8FD3AE),
+    BIRU("biru", "Biru", "🟦", 0xFF2F6FE4, 0xFF1E4FB3, 0xFFE9F0FD, 0xFF132036, 0xFFA8C4FA),
+    UNGU("ungu", "Ungu", "🟪", 0xFF7535B8, 0xFF54208C, 0xFFF3EBFC, 0xFF26142E, 0xFFCDA8F2),
+    MERAH("merah", "Merah", "🟥", 0xFFC93030, 0xFF9C1F1F, 0xFFFDECEC, 0xFF301414, 0xFFF2A3A3),
+    PINK("pink", "Pink", "🌸", 0xFFD62B6B, 0xFFA31A4E, 0xFFFDECF2, 0xFF2E141F, 0xFFF49AC1),
+    TEAL("teal", "Teal", "🟢", 0xFF0E8A7D, 0xFF075E54, 0xFFE6F6F4, 0xFF102724, 0xFF7FD8CC),
+    GOLD("gold", "Gold", "🟨", 0xFFC8870A, 0xFF9C6604, 0xFFFCF4E1, 0xFF2E240E, 0xFFF2C96B);
 
     companion object {
         fun fromId(id: String) = entries.firstOrNull { it.id == id } ?: ORANGE
@@ -97,6 +98,14 @@ object AppColors {
             Color(AppThemeState.preset.darkBgHex)
         else
             Color(AppThemeState.preset.lightBgHex)
+
+    // Teks/ikon di atas brandSoft: brandDark cukup kontras di mode terang,
+    // tetapi tenggelam di mode gelap, jadi pakai turunan terang preset.
+    val brandOnSoft: Color
+        @Composable get() = if (LocalIsDarkMode.current)
+            Color(AppThemeState.preset.onSoftDarkHex)
+        else
+            brandDark
 
     val success = Color(0xFF1D8F4E)
     val warning = Color(0xFFD97706)

@@ -105,7 +105,7 @@ fun KitchenV2Screen(app: AppContainer) {
                 borderColor = AppColors.brand.copy(alpha = 0.3f)
             ) {
                 Column(Modifier.padding(horizontal = AppSp.md, vertical = AppSp.sm), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("REKAP ANTRI (${recapItems.size} JENIS)", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = AppColors.brandDark)
+                    Text("REKAP ANTRI (${recapItems.size} JENIS)", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = AppColors.brandOnSoft)
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(AppSp.xs)) {
                         items(recapItems.take(10)) { (name, qty) ->
                             Surface(color = AppColors.card, shape = AppRd.pill, border = BorderStroke(1.dp, AppColors.border)) {

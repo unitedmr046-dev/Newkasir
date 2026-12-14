@@ -340,7 +340,7 @@ fun HomeV2Screen(
                                 "$pendingWeb pesanan online baru menunggu konfirmasi",
                                 style = MaterialTheme.typography.bodySmall,
                                 fontWeight = FontWeight.Bold,
-                                color = AppColors.brandDark,
+                                color = AppColors.brandOnSoft,
                                 modifier = Modifier.weight(1f)
                             )
                             Icon(Icons.Default.ChevronRight, null, tint = AppColors.brand)
@@ -367,7 +367,7 @@ fun HomeV2Screen(
                                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.Bold,
-                                        color = AppColors.brandDark
+                                        color = AppColors.brandOnSoft
                                     )
                                 }
                                 Spacer(Modifier.weight(1f))

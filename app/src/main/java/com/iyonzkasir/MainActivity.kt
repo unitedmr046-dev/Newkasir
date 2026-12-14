@@ -412,7 +412,7 @@ private fun MainShell(app: AppContainer, onSwitchUser: () -> Unit, onLogoutBusin
                     modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth().padding(AppSp.md),
                     shape = AppRd.cardLg,
                     containerColor = AppColors.brand,
-                    borderColor = AppColors.brandDark,
+                    borderColor = AppColors.brandOnSoft,
                     shadowElevation = 6.dp
                 ) {
                     Row(Modifier.padding(horizontal = AppSp.md, vertical = AppSp.sm), verticalAlignment = Alignment.CenterVertically) {
@@ -473,6 +473,10 @@ private fun RaisedCenterBottomBar(
                 modifier = Modifier.fillMaxSize().padding(horizontal = 4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                // Seimbangkan slot kiri/kanan agar tombol Kasir tepat di tengah
+                // walau akses karyawan membuat jumlah tab tidak sama.
+                val sideSlots = maxOf(leftTabs.size, rightTabs.size)
+                repeat(sideSlots - leftTabs.size) { Spacer(Modifier.weight(1f)) }
                 leftTabs.forEach { t ->
                     BottomBarSlot(t, currentRoute == t.route, Modifier.weight(1f)) { onSelectTab(t.route) }
                 }
@@ -492,6 +496,7 @@ private fun RaisedCenterBottomBar(
                 rightTabs.forEach { t ->
                     BottomBarSlot(t, currentRoute == t.route, Modifier.weight(1f)) { onSelectTab(t.route) }
                 }
+                repeat(sideSlots - rightTabs.size) { Spacer(Modifier.weight(1f)) }
             }
         }
 

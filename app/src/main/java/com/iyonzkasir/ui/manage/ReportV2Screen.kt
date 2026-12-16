@@ -44,6 +44,10 @@ fun ReportV2Screen(app: AppContainer, showBack: Boolean = true, onBack: () -> Un
     var prodProfits by remember { mutableStateOf<List<ProductProfitRow>>(emptyList()) }
     var chart7 by remember { mutableStateOf<List<Pair<String, Long>>>(emptyList()) }
     var exportNotice by remember { mutableStateOf<String?>(null) }
+    var paymentStats by remember { mutableStateOf<List<PaymentStatRow>>(emptyList()) }
+    var expenseCats by remember { mutableStateOf<List<ExpenseCategoryStatRow>>(emptyList()) }
+    var staffStats by remember { mutableStateOf<List<Triple<String, Int, Long>>>(emptyList()) }
+    var outletStats by remember { mutableStateOf<List<Triple<String, Int, Long>>>(emptyList()) }
 
     val range = remember(days) {
         val end = endOfTodayMillis()
@@ -55,6 +59,19 @@ fun ReportV2Screen(app: AppContainer, showBack: Boolean = true, onBack: () -> Un
         summary = app.orderRepo.getSummary(outletFilter, range.first, range.second)
         expenseSum = app.expenseRepo.sumInRange(outletFilter, range.first, range.second)
         prodProfits = app.orderRepo.productProfit(outletFilter, range.first, range.second)
+        paymentStats = app.orderRepo.paymentStats(outletFilter, range.first, range.second)
+        expenseCats = app.expenseRepo.categoryStats(outletFilter, range.first, range.second)
+        // Omzet per kasir dan per cabang dari order PAID rentang terpilih,
+        // tanpa mengubah skema database.
+        val paidInRange = app.orderRepo.paidOrdersInRange(outletFilter, range.first, range.second)
+        staffStats = paidInRange
+            .groupBy { it.staffName.ifBlank { "Tanpa nama kasir" } }
+            .map { (name, orders) -> Triple(name, orders.size, orders.sumOf { it.total }) }
+            .sortedByDescending { it.third }
+        outletStats = paidInRange
+            .groupBy { it.outletName.ifBlank { "Cabang utama" } }
+            .map { (name, orders) -> Triple(name, orders.size, orders.sumOf { it.total }) }
+            .sortedByDescending { it.third }
         val orders7 = app.orderRepo.paidOrdersInRange(outletFilter, daysAgoStartMillis(6), endOfTodayMillis())
         chart7 = (6 downTo 0).map { d ->
             val s = daysAgoStartMillis(d); val e = s + 86_400_000L - 1L
@@ -141,6 +158,66 @@ fun ReportV2Screen(app: AppContainer, showBack: Boolean = true, onBack: () -> Un
                         Spacer(Modifier.height(6.dp))
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             chart7.forEach { (lbl, _) -> Text(lbl, style = MaterialTheme.typography.labelSmall.tabular(), color = AppColors.inkMuted) }
+                        }
+                    }
+                }
+            }
+            if (paymentStats.isNotEmpty()) {
+                item {
+                    CleanCard(Modifier.fillMaxWidth(), shape = AppRd.cardLg) {
+                        Column(Modifier.padding(AppSp.lg), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text("OMZET PER METODE BAYAR", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = AppColors.inkMuted)
+                            paymentStats.forEach { s ->
+                                Row {
+                                    Text("${PaymentMethod.fromId(s.paymentMethod).label} (${s.txCount}x)", Modifier.weight(1f), color = AppColors.ink)
+                                    Text(s.totalSales.toRupiah(), style = MaterialTheme.typography.bodyMedium.tabular(), fontWeight = FontWeight.Bold, color = AppColors.ink)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            if (staffStats.isNotEmpty()) {
+                item {
+                    CleanCard(Modifier.fillMaxWidth(), shape = AppRd.cardLg) {
+                        Column(Modifier.padding(AppSp.lg), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text("OMZET PER KASIR", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = AppColors.inkMuted)
+                            staffStats.forEach { (name, count, totalSales) ->
+                                Row {
+                                    Text("$name (${count}x)", Modifier.weight(1f), color = AppColors.ink)
+                                    Text(totalSales.toRupiah(), style = MaterialTheme.typography.bodyMedium.tabular(), fontWeight = FontWeight.Bold, color = AppColors.ink)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            if (outletStats.size > 1) {
+                item {
+                    CleanCard(Modifier.fillMaxWidth(), shape = AppRd.cardLg) {
+                        Column(Modifier.padding(AppSp.lg), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text("PERBANDINGAN CABANG", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = AppColors.inkMuted)
+                            outletStats.forEach { (name, count, totalSales) ->
+                                Row {
+                                    Text("$name (${count}x)", Modifier.weight(1f), color = AppColors.ink)
+                                    Text(totalSales.toRupiah(), style = MaterialTheme.typography.bodyMedium.tabular(), fontWeight = FontWeight.Bold, color = AppColors.brand)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            if (canSeeProfit && expenseCats.isNotEmpty()) {
+                item {
+                    CleanCard(Modifier.fillMaxWidth(), shape = AppRd.cardLg) {
+                        Column(Modifier.padding(AppSp.lg), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text("PENGELUARAN PER KATEGORI", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = AppColors.inkMuted)
+                            expenseCats.forEach { s ->
+                                Row {
+                                    Text("${s.categoryName} (${s.txCount}x)", Modifier.weight(1f), color = AppColors.ink)
+                                    Text("-${s.totalAmount.toRupiah()}", style = MaterialTheme.typography.bodyMedium.tabular(), fontWeight = FontWeight.Bold, color = AppColors.danger)
+                                }
+                            }
                         }
                     }
                 }

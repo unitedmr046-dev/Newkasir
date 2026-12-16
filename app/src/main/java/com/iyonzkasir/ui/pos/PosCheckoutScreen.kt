@@ -71,6 +71,7 @@ fun PosCheckoutScreen(
     var showMemberDlg by remember { mutableStateOf(false) }
     var noteFor by remember { mutableStateOf<CartItem?>(null) }
     var editingLine by remember { mutableStateOf<CartItem?>(null) }
+    var printNotice by remember { mutableStateOf<String?>(null) }
 
     val canDiscount = cfg.enableDiscountVoucher && SessionManager.can(AppAccess.GIVE_DISCOUNT)
     val canNegotiate = cfg.enableWholesalePrice && SessionManager.can(AppAccess.EDIT_PRICE)
@@ -307,6 +308,56 @@ fun PosCheckoutScreen(
                             Text("TOTAL TAGIHAN", Modifier.weight(1f), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall, color = AppColors.ink)
                             Text(total.toRupiah(), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge.tabular(), color = AppColors.brand)
                         }
+                        // Cetak bill sementara (proforma) sebelum bayar:
+                        // tidak menyelesaikan transaksi dan tidak mengurangi stok.
+                        OutlinedButton(
+                            onClick = {
+                                printNotice = null
+                                scope.launch {
+                                    val mac = app.prefRepo.getPrinterMac()
+                                    if (!ThermalPrinter.isConnected() && mac.isNotBlank()) ThermalPrinter.connect(ctx, mac)
+                                    if (ThermalPrinter.isConnected()) {
+                                        val lines = cart.map { item ->
+                                            Triple(
+                                                item.name + if (item.note.isNotBlank()) " (${item.note})" else "",
+                                                "${item.qty.formatQty()} x ${item.unitPrice.toRupiah()}",
+                                                item.lineTotal
+                                            )
+                                        }
+                                        val sent = ThermalPrinter.send(
+                                            ReceiptFormatter.buildProformaEscPos(
+                                                prefs = app.prefRepo,
+                                                storeName = activeOutletName,
+                                                tableNumber = controller.tableNumber,
+                                                customerName = controller.selectedMember?.name ?: controller.customerName,
+                                                lines = lines,
+                                                subtotal = subtotal,
+                                                discountAmount = disc,
+                                                voucherAmount = controller.voucherAmount,
+                                                pointsAmount = ptsRp,
+                                                taxAmount = taxAmt,
+                                                taxPercent = controller.taxPercent,
+                                                total = total
+                                            )
+                                        )
+                                        printNotice = if (sent) "Bill sementara terkirim ke printer" else "Gagal mencetak bill, periksa printer"
+                                    } else {
+                                        printNotice = "Printer belum terhubung. Atur printer di Kelola, Pengaturan Printer."
+                                    }
+                                }
+                            },
+                            enabled = cart.isNotEmpty(),
+                            shape = AppRd.card,
+                            border = BorderStroke(1.dp, AppColors.border),
+                            modifier = Modifier.fillMaxWidth().height(48.dp)
+                        ) {
+                            Icon(Icons.Default.Print, null, Modifier.size(18.dp), tint = AppColors.ink)
+                            Spacer(Modifier.width(8.dp))
+                            Text("Cetak Bill", color = AppColors.ink, fontWeight = FontWeight.SemiBold)
+                        }
+                        printNotice?.let {
+                            Text(it, style = MaterialTheme.typography.labelSmall, color = AppColors.inkMuted)
+                        }
                     }
                 }
             }
@@ -334,13 +385,21 @@ fun PosCheckoutScreen(
                                 value = paidText,
                                 onValueChange = { paidText = it.filter { c -> c.isDigit() }.take(11) },
                                 label = { Text("Uang Diterima (Rp)") },
+                                supportingText = {
+                                    if (paidLong > 0L) Text("Diterima: ${paidLong.toRupiah()}")
+                                },
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                 singleLine = true,
                                 shape = AppRd.card,
                                 modifier = Modifier.fillMaxWidth()
                             )
+                            // Uang Pas + nominal bulat terdekat di atas total,
+                            // hanya pecahan yang relevan untuk total ini.
                             val quick = remember(total) {
-                                listOf(total, ((total + 4999L) / 5000L) * 5000L, 20_000L, 50_000L, 100_000L).distinct().filter { it >= total }
+                                val rounded5 = ((total + 4999L) / 5000L) * 5000L
+                                val denominations = listOf(5_000L, 10_000L, 20_000L, 50_000L, 100_000L, 200_000L)
+                                (listOf(total, rounded5) + denominations.filter { it > total })
+                                    .distinct().filter { it >= total && it > 0L }.take(6)
                             }
                             LazyRow(horizontalArrangement = Arrangement.spacedBy(AppSp.xs)) {
                                 itemsIndexed(quick) { idx, v ->
@@ -351,8 +410,8 @@ fun PosCheckoutScreen(
                                         border = BorderStroke(1.dp, if (idx == 0) AppColors.brand.copy(alpha = 0.4f) else AppColors.border)
                                     ) {
                                         Text(
-                                            if (idx == 0) "Pas • ${v.toRupiah()}" else v.toRupiah(),
-                                            Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                                            if (idx == 0) "Uang Pas • ${v.toRupiah()}" else v.toRupiah(),
+                                            Modifier.padding(horizontal = 14.dp, vertical = 11.dp),
                                             style = MaterialTheme.typography.labelMedium.tabular(),
                                             fontWeight = FontWeight.SemiBold,
                                             color = if (idx == 0) AppColors.brandOnSoft else AppColors.ink

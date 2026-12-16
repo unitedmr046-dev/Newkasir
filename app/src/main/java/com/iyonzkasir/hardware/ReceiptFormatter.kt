@@ -199,6 +199,58 @@ object ReceiptFormatter {
         }.toByteArray()
     }
 
+
+    // Bill sementara (proforma) sebelum pembayaran. Tidak membuat order,
+    // tidak mengurangi stok, dan tidak menyelesaikan transaksi.
+    suspend fun buildProformaEscPos(
+        prefs: PrefRepository,
+        storeName: String,
+        tableNumber: String,
+        customerName: String,
+        lines: List<Triple<String, String, Long>>,
+        subtotal: Long,
+        discountAmount: Long,
+        voucherAmount: Long,
+        pointsAmount: Long,
+        taxAmount: Long,
+        taxPercent: Int,
+        total: Long
+    ): ByteArray {
+        val width = if (prefs.getPaperWidth() == 80) 48 else 32
+        val body = buildString {
+            appendLine(padCenter(cleanAscii(storeName.ifBlank { "iyonzkasir" }).uppercase(), width))
+            appendLine(padCenter("BILL SEMENTARA", width))
+            appendLine(padCenter("(belum dibayar)", width))
+            appendLine("-".repeat(width))
+            appendLine(System.currentTimeMillis().formatDateTime())
+            if (tableNumber.isNotBlank()) appendLine("Meja: ${cleanAscii(tableNumber)}")
+            if (customerName.isNotBlank()) appendLine("Pelanggan: ${cleanAscii(customerName)}")
+            appendLine("-".repeat(width))
+            lines.forEach { (name, qtyPrice, lineTotal) ->
+                appendLine(cleanAscii(name))
+                appendLine(padLR("  ${cleanAscii(qtyPrice)}", lineTotal.toRupiah(), width))
+            }
+            appendLine("-".repeat(width))
+            appendLine(padLR("Subtotal", subtotal.toRupiah(), width))
+            if (discountAmount > 0L) appendLine(padLR("Diskon", "-${discountAmount.toRupiah()}", width))
+            if (voucherAmount > 0L) appendLine(padLR("Voucher", "-${voucherAmount.toRupiah()}", width))
+            if (pointsAmount > 0L) appendLine(padLR("Poin", "-${pointsAmount.toRupiah()}", width))
+            if (taxAmount > 0L) appendLine(padLR("PPN $taxPercent%", taxAmount.toRupiah(), width))
+            appendLine(padLR("TOTAL", total.toRupiah(), width))
+            appendLine("-".repeat(width))
+            appendLine(padCenter("Silakan bayar di kasir", width))
+            appendLine(padCenter("Terima kasih", width))
+        }
+        return ByteArrayOutputStream().apply {
+            write(EscPos.INIT)
+            write(EscPos.ALIGN_LEFT)
+            write(EscPos.SIZE_NORMAL)
+            write(body.toByteArray(Charsets.US_ASCII))
+            write("\n\n\n".toByteArray(Charsets.US_ASCII))
+            write(EscPos.CUT)
+        }.toByteArray()
+    }
+
     suspend fun buildTestPrintEscPos(prefs: PrefRepository, outlet: OutletEntity?): ByteArray {
         val paperMm = prefs.getPaperWidth()
         val width = if (paperMm == 80) 48 else 32

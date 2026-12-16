@@ -372,12 +372,16 @@ fun HomeV2Screen(
                                 }
                                 Spacer(Modifier.weight(1f))
                                 if (SessionManager.can(AppAccess.REPORT)) {
+                                    // Target sentuh besar (min. 48dp) agar mudah diketuk.
                                     Text(
                                         "Laporan ›",
-                                        style = MaterialTheme.typography.labelMedium,
+                                        style = MaterialTheme.typography.labelLarge,
                                         color = AppColors.brand,
                                         fontWeight = FontWeight.Bold,
-                                        modifier = Modifier.clickable(onClick = onOpenReport)
+                                        modifier = Modifier
+                                            .clickable(onClick = onOpenReport)
+                                            .heightIn(min = 48.dp)
+                                            .padding(horizontal = 12.dp, vertical = 14.dp)
                                     )
                                 }
                             }
@@ -438,12 +442,16 @@ fun HomeV2Screen(
                             else -> "Shift aktif sejak ${activeShift!!.openedAt.formatTime()}"
                         }
                         val shiftColor = if (canShift && (activeShift == null || activeShift!!.staffId != (user?.id ?: ""))) AppColors.brand else AppColors.inkMuted
+                        // Target sentuh besar untuk status/buka shift.
                         Text(
                             shiftText,
-                            style = MaterialTheme.typography.labelSmall,
+                            style = MaterialTheme.typography.bodySmall,
                             fontWeight = if (shiftColor == AppColors.brand) FontWeight.SemiBold else FontWeight.Normal,
                             color = shiftColor,
-                            modifier = if (canShift) Modifier.clickable(onClick = onOpenShift) else Modifier
+                            modifier = (if (canShift) Modifier.clickable(onClick = onOpenShift) else Modifier)
+                                .fillMaxWidth()
+                                .heightIn(min = 48.dp)
+                                .padding(vertical = 14.dp)
                         )
                     }
                     if (SessionManager.can(AppAccess.POS)) {

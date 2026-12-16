@@ -3,6 +3,8 @@ package com.iyonzkasir.ui.manage
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -66,7 +68,7 @@ fun BusinessSettingsScreen(app: AppContainer, onBack: () -> Unit) {
                     containerColor = AppColors.brandSoft,
                     borderColor = AppColors.brand.copy(alpha = 0.35f)
                 ) {
-                    Text(it, Modifier.padding(AppSp.md), style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold, color = AppColors.brandDark)
+                    Text(it, Modifier.padding(AppSp.md), style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold, color = AppColors.brandOnSoft)
                 }
             }
 
